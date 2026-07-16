@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo 2 - Frontend + Backend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        .response-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 150px;
+            margin-top: 20px;
+        }
+        .response-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .response-box pre {
+            background: #2d3748;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 14px;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .status.success {
+            background: #68d391;
+            color: #22543d;
+        }
+        .status.error {
+            background: #fc8181;
+            color: #742a2a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐳 Docker Demo 2</h1>
+        <p class="subtitle">Frontend ↔️ Backend Communication</p>
+        
+        <div class="button-group">
+            <button onclick="fetchHello()">👋 Say Hello</button>
+            <button onclick="fetchUsers()">👥 Get Users</button>
+            <button onclick="fetchTime()">⏰ Get Time</button>
+        </div>
+        
+        <div class="response-box" id="response">
+            <h3>Response from Backend API:</h3>
+            <p style="color: #666;">Click a button above to call the backend API</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        async function fetchHello() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                const data = await response.json();
+                displayResponse(data, 'success');
+            } catch (error) {
+                displayResponse({ error: error.message }, 'error');
+            }
+        }
+
+        async function fetchUsers() {
+            try {
+                const response = await fetch(`${API_URL}/api/users`);
+                const data = await response.json();
+                displayResponse(data, 'success');
+            } catch (error) {
+                displayResponse({ error: error.message }, 'error');
+            }
+        }
+
+        async function fetchTime() {
+            try {
+                const response = await fetch(`${API_URL}/api/time`);
+                const data = await response.json();
+                displayResponse(data, 'success');
+            } catch (error) {
+                displayResponse({ error: error.message }, 'error');
+            }
+        }
+
+        function displayResponse(data, status) {
+            const responseBox = document.getElementById('response');
+            responseBox.innerHTML = `
+                <h3>Response from Backend API:</h3>
+                <span class="status ${status}">${status.toUpperCase()}</span>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+        }
+    </script>
+</body>
+</html>

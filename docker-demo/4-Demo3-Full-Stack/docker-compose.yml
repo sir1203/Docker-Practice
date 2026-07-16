@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # Frontend - Nginx serving static HTML
+  frontend:
+    image: nginx:alpine
+    container_name: demo3-frontend
+    ports:
+      - "8081:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+    networks:
+      - fullstack-network
+
+  # Backend - Flask API
+  backend:
+    build: ./backend
+    container_name: demo3-backend
+    ports:
+      - "5001:5000"
+    environment:
+      - FLASK_ENV=development
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - fullstack-network
+    restart: on-failure
+
+  # Database - PostgreSQL
+  db:
+    image: postgres:13-alpine
+    container_name: demo3-database
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres123
+      - POSTGRES_DB=college_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - fullstack-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+networks:
+  fullstack-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local

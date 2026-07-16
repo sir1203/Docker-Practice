@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # Frontend - Nginx serving static HTML
+  frontend:
+    image: nginx:alpine
+    container_name: demo2-frontend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+    networks:
+      - demo-network
+
+  # Backend - Flask API
+  backend:
+    build: ./backend
+    container_name: demo2-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+    volumes:
+      - ./backend:/app
+    networks:
+      - demo-network
+
+networks:
+  demo-network:
+    driver: bridge
